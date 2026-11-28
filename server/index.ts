@@ -16,6 +16,7 @@ const sessionSecret = process.env.SESSION_SECRET ?? '';
 if (!process.env.DATABASE_URL || !passcode || !sessionSecret) throw new Error('DATABASE_URL, ADMIN_PASSCODE and SESSION_SECRET are required');
 const ready = pool.query("ALTER TABLE products ADD COLUMN IF NOT EXISTS cover_fit text NOT NULL DEFAULT 'cover' CHECK (cover_fit IN ('cover', 'contain')); ALTER TABLE products ADD COLUMN IF NOT EXISTS cover_position text NOT NULL DEFAULT 'center' CHECK (cover_position IN ('top', 'center', 'bottom')); ALTER TABLE products ADD COLUMN IF NOT EXISTS cover_zoom integer NOT NULL DEFAULT 100 CHECK (cover_zoom BETWEEN 100 AND 200); CREATE TABLE IF NOT EXISTS customer_accounts (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, email text UNIQUE, password_hash text NOT NULL, name text NOT NULL, phone text NOT NULL, city text NOT NULL, delivery_address text NOT NULL, created_at timestamptz NOT NULL DEFAULT now())").then(() => pool.query("ALTER TABLE customer_accounts ALTER COLUMN email DROP NOT NULL; ALTER TABLE customer_accounts ADD COLUMN IF NOT EXISTS phone_key text UNIQUE; ALTER TABLE customer_accounts ADD COLUMN IF NOT EXISTS telegram_id text UNIQUE; ALTER TABLE customer_accounts ADD COLUMN IF NOT EXISTS tiktok_id text UNIQUE")).then(() => pool.query("CREATE INDEX IF NOT EXISTS orders_user_date_idx ON orders (user_id, created_at DESC); CREATE TABLE IF NOT EXISTS system_events (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, event_type text NOT NULL, method text, path text, status integer, user_id bigint, message text, created_at timestamptz NOT NULL DEFAULT now()); CREATE INDEX IF NOT EXISTS system_events_created_idx ON system_events (created_at DESC); CREATE INDEX IF NOT EXISTS system_events_type_created_idx ON system_events (event_type, created_at DESC); CREATE TABLE IF NOT EXISTS password_resets (token_hash text PRIMARY KEY, user_id bigint NOT NULL REFERENCES customer_accounts(id) ON DELETE CASCADE, expires_at timestamptz NOT NULL, created_at timestamptz NOT NULL DEFAULT now()); CREATE INDEX IF NOT EXISTS password_resets_user_created_idx ON password_resets(user_id,created_at DESC)")).then(() => pool.query("SELECT value FROM admin_settings WHERE key = 'passcode'")).then(({ rows }) => { if (rows[0]?.value) passcode = rows[0].value; });
 const staffReady = ready.then(() => pool.query("CREATE TABLE IF NOT EXISTS staff_sessions (token_hash text PRIMARY KEY, role text NOT NULL CHECK (role IN ('admin','developer')), credential_version text NOT NULL, expires_at timestamptz NOT NULL); CREATE INDEX IF NOT EXISTS staff_sessions_expires_idx ON staff_sessions(expires_at); CREATE TABLE IF NOT EXISTS staff_login_attempts (role text NOT NULL, key_hash text NOT NULL, failures integer NOT NULL DEFAULT 0, blocked_until timestamptz, updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (role,key_hash))"));
+const orderReasonReady = ready.then(() => pool.query("ALTER TABLE orders ADD COLUMN IF NOT EXISTS rejection_reason text NOT NULL DEFAULT ''; ALTER TABLE orders ADD COLUMN IF NOT EXISTS cancellation_reason text NOT NULL DEFAULT ''"));
 
 type Item = { tone: string; variant: number; quantity: number };
 const send = (res: ServerResponse, value: unknown, status = 200, headers: Record<string, string> = {}) => { res.writeHead(status, { 'Content-Type': 'application/json', ...headers }); res.end(JSON.stringify(value)); };
@@ -117,7 +118,7 @@ async function placeOrder(customer: string, phone: string, address: string, note
 }
 
 export async function route(req: IncomingMessage, res: ServerResponse) {
-  await Promise.all([customerReady, staffReady]);
+  await Promise.all([customerReady, staffReady, orderReasonReady]);
   const path = new URL(req.url ?? '/', 'http://localhost').pathname;
   if (path.startsWith('/api/admin/') || path.startsWith('/api/developer/')) {
     res.setHeader('Cache-Control', 'no-store');
@@ -257,7 +258,7 @@ export async function route(req: IncomingMessage, res: ServerResponse) {
     const profile = await customerSession(req); if (!profile) return send(res, { error: 'Sign in to view this order' }, 401);
     const owned = await pool.query('SELECT 1 FROM orders WHERE id=$1 AND user_id=$2', [publicOrder[1],profile.id]); if (!owned.rows.length) return send(res, { error: 'Order not found' }, 404);
     if (req.method === 'GET') { const { rows } = await pool.query('SELECT o.id, o.customer_name AS customer, o.customer_phone AS phone, o.delivery_address AS address, o.customer_note AS note, o.total_ks AS total, o.status, o.cancel_requested AS "cancelRequested", o.created_at AS "createdAt", COALESCE(json_agg(json_build_object(\'tone\', i.product_tone, \'variant\', i.variant_index, \'quantity\', i.quantity)) FILTER (WHERE i.order_id IS NOT NULL), \'[]\') AS items FROM orders o LEFT JOIN order_items i ON i.order_id = o.id WHERE o.id = $1 GROUP BY o.id', [publicOrder[1]]); return send(res, rows[0]); }
-    if (req.method === 'POST') { const input = await body(req); if (!['cancel','delivery_change','other'].includes(String(input.type)) || typeof input.message !== 'string' || !input.message.trim()) return send(res, { error: 'Request type and message are required' }, 400); await pool.query('INSERT INTO order_requests (order_id, request_type, message) VALUES ($1, $2, $3)', [publicOrder[1], input.type, input.message.trim()]); if (input.type === 'cancel') await pool.query("UPDATE orders SET cancel_requested = true, status = 'Cancelled' WHERE id = $1 AND status NOT IN ('Shipped','Delivered')", [publicOrder[1]]); return send(res, { ok: true }, 201); }
+    if (req.method === 'POST') { const input = await body(req); if (!['cancel','delivery_change','other'].includes(String(input.type)) || typeof input.message !== 'string' || !input.message.trim()) return send(res, { error: 'Request type and message are required' }, 400); await pool.query('INSERT INTO order_requests (order_id, request_type, message) VALUES ($1, $2, $3)', [publicOrder[1], input.type, input.message.trim()]); if (input.type === 'cancel') await pool.query("UPDATE orders SET cancel_requested = true, cancellation_reason = $2, status = 'Cancelled' WHERE id = $1 AND status NOT IN ('Shipped','Delivered')", [publicOrder[1], input.message.trim()]); return send(res, { ok: true }, 201); }
   }
   if (req.method === 'POST' && path === '/api/developer/login') {
     if (!superadminPasscode) return send(res, { error: 'Developer access is not configured' }, 503);
@@ -282,7 +283,7 @@ export async function route(req: IncomingMessage, res: ServerResponse) {
   if (req.method === 'GET' && path === '/api/developer/capacity') {
     const [connections, throughput, tables, database, configured] = await Promise.all([
       pool.query("SELECT current_setting('max_connections')::int AS max, (SELECT count(*)::int FROM pg_stat_activity WHERE datname = current_database()) AS active"),
-      pool.query("SELECT count(*) FILTER (WHERE event_type='request')::int AS requests_hour, count(*) FILTER (WHERE event_type='request' AND created_at>=now()-interval '1 minute')::int AS requests_minute, count(*) FILTER (WHERE event_type='error')::int AS errors_hour FROM system_events WHERE created_at >= now() - interval '1 hour'"),
+      pool.query("SELECT count(*) FILTER (WHERE event_type='request')::int AS requests_hour, count(*) FILTER (WHERE event_type='request' AND created_at>=now()-interval '1 minute')::int AS requests_minute, (SELECT COALESCE(max(n),0)::int FROM (SELECT count(*) AS n FROM system_events WHERE event_type='request' AND created_at >= now()-interval '1 hour' GROUP BY date_trunc('minute',created_at)) peaks) AS peak_requests_minute, count(*) FILTER (WHERE event_type='error')::int AS errors_hour FROM system_events WHERE created_at >= now() - interval '1 hour'"),
       pool.query("SELECT relname AS name, pg_total_relation_size(relid)::bigint AS bytes FROM pg_catalog.pg_statio_user_tables ORDER BY pg_total_relation_size(relid) DESC LIMIT 8"),
       pool.query('SELECT pg_database_size(current_database())::bigint AS bytes'),
       pool.query("SELECT key,value FROM admin_settings WHERE key IN ('capacity_storage_limit_mb','capacity_requests_per_minute_limit')")
@@ -338,6 +339,40 @@ export async function route(req: IncomingMessage, res: ServerResponse) {
     ]);
     return send(res, { users: users.rows[0], activeUsers15m: activity.rows[0].active, storage: storage.rows[0], busyHours: busy.rows, errors: errors.rows[0], orders: orders.rows[0], loggingMode: await getRequestLogging(), generatedAt: new Date().toISOString() });
   }
+  if (req.method === 'GET' && path === '/api/developer/monthly') {
+    const { rows } = await pool.query(`WITH months AS (
+      SELECT generate_series(date_trunc('month', now() AT TIME ZONE 'UTC') - interval '11 months', date_trunc('month', now() AT TIME ZONE 'UTC'), interval '1 month') AS month
+    ), activity AS (
+      SELECT date_trunc('month', created_at AT TIME ZONE 'UTC') AS month,
+        count(*) FILTER (WHERE event_type='request')::int AS requests,
+        count(*) FILTER (WHERE event_type='error')::int AS errors,
+        count(DISTINCT user_id) FILTER (WHERE event_type='request')::int AS active_users
+      FROM system_events WHERE created_at >= (date_trunc('month', now() AT TIME ZONE 'UTC') - interval '11 months') AT TIME ZONE 'UTC'
+        AND path NOT LIKE '/api/developer/%' GROUP BY 1
+    ), customers AS (
+      SELECT date_trunc('month', created_at AT TIME ZONE 'UTC') AS month, count(*)::int AS signups FROM customer_accounts
+      WHERE created_at >= (date_trunc('month', now() AT TIME ZONE 'UTC') - interval '11 months') AT TIME ZONE 'UTC' GROUP BY 1
+    ) SELECT to_char(m.month,'YYYY-MM') AS month, COALESCE(a.requests,0) AS requests,
+      COALESCE(a.errors,0) AS errors, COALESCE(a.active_users,0) AS active_users, COALESCE(c.signups,0) AS signups
+      FROM months m LEFT JOIN activity a USING(month) LEFT JOIN customers c USING(month) ORDER BY m.month`);
+    return send(res, { months: rows, loggingMode: await getRequestLogging(), generatedAt: new Date().toISOString(), timezone: 'UTC' });
+  }
+  if (req.method === 'GET' && path === '/api/developer/events') {
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    const month = url.searchParams.get('month') || new Date().toISOString().slice(0,7);
+    if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(month)) return send(res, {error:'Invalid month'},400);
+    const errorsOnly = url.searchParams.get('type') === 'error';
+    const exporting = url.searchParams.get('export') === '1';
+    const page = Math.max(1,Math.min(10000,parseInt(url.searchParams.get('page') || '1',10) || 1));
+    const limit = exporting ? 5000 : 50;
+    const filter = `created_at >= $1::timestamptz AND created_at < $1::timestamptz + interval '1 month' AND ($2::boolean = false OR event_type='error' OR status>=500)`;
+    const params = [`${month}-01T00:00:00Z`,errorsOnly];
+    const [events,count] = await Promise.all([
+      pool.query(`SELECT id,event_type AS "eventType",method,path,status,message,created_at AS "createdAt" FROM system_events WHERE ${filter} ORDER BY created_at DESC,id DESC LIMIT $3 OFFSET $4`,[...params,limit,exporting?0:(page-1)*limit]),
+      pool.query(`SELECT count(*)::int AS total FROM system_events WHERE ${filter}`,params)
+    ]);
+    return send(res,{events:events.rows,total:count.rows[0].total,page,pageSize:limit,month,truncated:exporting && count.rows[0].total>limit,generatedAt:new Date().toISOString()});
+  }
   if (req.method === 'GET' && path === '/api/developer/logs') {
     const { rows } = await pool.query(`SELECT id, event_type AS "eventType", method, path, status, message, created_at AS "createdAt" FROM system_events ORDER BY created_at DESC LIMIT 100`);
     return send(res, rows);
@@ -360,14 +395,21 @@ export async function route(req: IncomingMessage, res: ServerResponse) {
   if (path.startsWith('/api/admin/') && !await admin(req)) return send(res, { error: 'Unauthorized' }, 401);
   if (req.method === 'PATCH' && path === '/api/admin/banner') { const input = await body(req); const validView=(view:unknown)=>{const item=view as Record<string,unknown>;return !!item&&['cover','contain'].includes(String(item.fit))&&['top','center','bottom'].includes(String(item.position))&&Number.isInteger(item.zoom)&&Number(item.zoom)>=100&&Number(item.zoom)<=180&&Number.isFinite(Number(item.x))&&Number(item.x)>=0&&Number(item.x)<=100&&Number.isFinite(Number(item.y))&&Number(item.y)>=0&&Number(item.y)<=100}; const mobile=typeof input.mobile==='string'?input.mobile:input.desktop; if (typeof input.desktop !== 'string' || !input.desktop.startsWith('data:image/') || typeof mobile !== 'string' || !mobile.startsWith('data:image/') || !validView(input.desktopView) || !validView(input.mobileView)) return send(res, { error: 'Banner image and view settings are required' }, 400); const desktopView=input.desktopView as {fit:string;position:string;zoom:number;x:number;y:number},mobileView=input.mobileView as {fit:string;position:string;zoom:number;x:number;y:number}; await pool.query('INSERT INTO admin_settings(key,value) VALUES ($1,$2),($3,$4),($5,$6),($7,$8),($9,$10),($11,$12),($13,$14),($15,$16),($17,$18),($19,$20),($21,$22),($23,$24),($25,$26) ON CONFLICT(key) DO UPDATE SET value=excluded.value', ['store_banner_desktop',input.desktop,'store_banner_mobile',mobile,'store_banner_desktop_view',desktopView.fit,'store_banner_mobile_view',mobileView.fit,'store_banner_desktop_position',desktopView.position,'store_banner_mobile_position',mobileView.position,'store_banner_desktop_zoom',String(desktopView.zoom),'store_banner_mobile_zoom',String(mobileView.zoom),'store_banner_desktop_x',String(desktopView.x),'store_banner_desktop_y',String(desktopView.y),'store_banner_mobile_x',String(mobileView.x),'store_banner_mobile_y',String(mobileView.y)]); return send(res, { desktop: input.desktop, mobile, desktopView, mobileView }); }
   if (req.method === 'GET' && path === '/api/admin/orders') {
-    const { rows } = await pool.query(`SELECT o.id, o.customer_name AS customer, o.customer_phone AS phone, o.delivery_address AS address, o.customer_note AS note, o.total_ks AS total, o.status, o.cancel_requested AS "cancelRequested", o.created_at AS "createdAt", COALESCE(json_agg(json_build_object('tone', i.product_tone, 'variant', i.variant_index, 'quantity', i.quantity)) FILTER (WHERE i.order_id IS NOT NULL), '[]') AS items FROM orders o LEFT JOIN order_items i ON i.order_id = o.id GROUP BY o.id ORDER BY o.created_at DESC LIMIT 100`);
+    const { rows } = await pool.query(`SELECT o.id, o.customer_name AS customer, o.customer_phone AS phone, o.delivery_address AS address, o.customer_note AS note, o.total_ks AS total, o.status, o.rejection_reason AS "rejectionReason", o.cancellation_reason AS "cancellationReason", o.cancel_requested AS "cancelRequested", o.created_at AS "createdAt", COALESCE(json_agg(json_build_object('tone', i.product_tone, 'variant', i.variant_index, 'quantity', i.quantity)) FILTER (WHERE i.order_id IS NOT NULL), '[]') AS items FROM orders o LEFT JOIN order_items i ON i.order_id = o.id GROUP BY o.id ORDER BY o.created_at DESC LIMIT 100`);
     return send(res, rows);
+  }
+  if (req.method === 'GET' && path === '/api/admin/orders/export') {
+    const { rows } = await pool.query(`SELECT o.id, o.created_at AS created_at, o.status, o.customer_name AS customer, o.customer_phone AS phone, o.delivery_address AS address, o.total_ks AS total_ks, o.rejection_reason AS rejection_reason, o.cancellation_reason AS cancellation_reason, COALESCE(string_agg(i.product_tone || ' x ' || i.quantity::text, '; ' ORDER BY i.product_tone), '') AS items FROM orders o LEFT JOIN order_items i ON i.order_id=o.id GROUP BY o.id ORDER BY o.created_at DESC`);
+    const csvCell=(value:unknown)=>`"${String(value ?? '').replace(/"/g,'""')}"`;
+    const csv=['Order ID,Created at,Status,Customer,Phone,Address,Total Ks,Items,Rejection reason,Cancellation reason',...rows.map(row=>[row.id,row.created_at,row.status,row.customer,row.phone,row.address,row.total_ks,row.items,row.rejection_reason,row.cancellation_reason].map(csvCell).join(','))].join('\n');
+    res.writeHead(200, {'Content-Type':'text/csv; charset=utf-8','Content-Disposition':`attachment; filename="yourscayci-orders-${new Date().toISOString().slice(0,10)}.csv"`}); res.end(`\ufeff${csv}`); return;
   }
   const orderMatch = path.match(/^\/api\/admin\/orders\/(\d+)$/);
   if (req.method === 'PATCH' && orderMatch) {
     const input = await body(req);
     if (!['Confirmed', 'Shipped', 'Processing', 'Delivered', 'Cancelled'].includes(String(input.status))) return send(res, { error: 'Invalid status' }, 400);
-    const { rows } = await pool.query('UPDATE orders SET status = $1 WHERE id = $2 RETURNING id, status', [input.status, orderMatch[1]]);
+    if (input.status === 'Cancelled' && (typeof input.reason !== 'string' || !input.reason.trim())) return send(res, { error: 'A rejection reason is required' }, 400);
+    const { rows } = await pool.query('UPDATE orders SET status = $1, rejection_reason = CASE WHEN $1 = \'Cancelled\' THEN $3 ELSE rejection_reason END WHERE id = $2 RETURNING id, status, rejection_reason AS "rejectionReason"', [input.status, orderMatch[1], String(input.reason || '').trim()]);
     return rows.length ? send(res, rows[0]) : send(res, { error: 'Order not found' }, 404);
   }
   if (req.method === 'GET' && path === '/api/admin/requests') { const { rows } = await pool.query('SELECT * FROM order_requests WHERE status = \'Open\' ORDER BY created_at DESC'); return send(res, rows); }
