@@ -1,0 +1,24 @@
+# UI context
+
+## Current visual direction
+
+The current interface uses a white, restrained Apple Human Interface-inspired style. Layouts use safe-area variables, rounded controls, light borders, clear grouping, and minimal helper text. The code uses spacing values around 4, 8, 12, 16, 20, and 32 pixels; this is a code convention, not a formal design-token package.
+
+Interactive controls are generally sized for comfortable touch use, with 44px minimum sizing applied in the HIG stylesheet where required. Responsive rules adapt the storefront and admin layout; the order table has an isolated scroll region while the order tabs and filter bar remain visible.
+
+## Implemented patterns
+
+- Storefront shell with header, navigation, cart indicator, mobile dock, product cards, product detail, and checkout sections.
+- Admin sections with heading, cards, product editors, order tabs, frozen filter controls, status controls, and tables.
+- Modal invoice card showing customer, phone, address, note when present, line items, total, QR image, thanks message, and download action.
+- Developer insights sidebar, KPI cards, gauges, charts, maintenance controls, preview, and event/error tables.
+
+## Rules for future UI work
+
+- Preserve safe areas and avoid placing controls beneath fixed bars or notches.
+- Keep related controls grouped and use larger spacing between distinct sections.
+- Keep text concise; do not add helper copy unless it explains a necessary action.
+- Preserve keyboard focus, visible states, labels/ARIA attributes, and usable touch targets.
+- Treat screenshots as visual references; verify actual behavior in the current DOM and CSS before changing layout.
+
+No formal component library or design-token source is currently present.

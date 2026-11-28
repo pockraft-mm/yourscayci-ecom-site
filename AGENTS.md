@@ -1,30 +1,34 @@
 # Repository Guidelines
 
+Before coding, read `context/ai-workflow-rules.md` and then the context files relevant to the task. After each implementation task, inspect the final diff, run relevant checks, and update only the affected context files in the same task and commit.
+
 ## Project Structure & Module Organization
 
-This repository is the YoursCayCi e-commerce project. The current checkout contains no implementation files yet; organize the application around the project specification in the linked Google Doc:
+This repository is the YoursCayCi e-commerce project. The Markdown files in `context/` describe verified implementation; inspect source and configuration before making claims.
 
 - `src/` — customer-facing storefront and reusable UI components.
-- `src/pages/` — route-level screens such as Home, Shop, Product Detail, Cart, Checkout, Account, and informational pages.
-- `src/admin/` — admin login, dashboard, product, inventory, order, customer, invoice, and settings screens.
-- `src/services/` or `src/lib/` — API, authentication, storage, and business logic integrations.
-- `public/` — static assets and product media that do not require bundling.
-- `tests/` — unit, integration, and end-to-end tests.
-- `supabase/` or `migrations/` — database schema and migration files, if the chosen backend uses them.
+- `src/main.ts` — customer, admin, and developer route rendering plus browser behavior.
+- `src/products.ts` — product types and catalog defaults.
+- `src/admin/` — developer insights UI and styles.
+- `src/style.css` and `src/hig.css` — storefront and admin styling.
+- `server/` — Node HTTP API, setup, verification, and optional social integrations.
+- `migrations/` — PostgreSQL schema and migrations.
+- `api/` — Vercel API adapter.
+- `context/` — project context, decisions, progress, UI rules, and AI workflow instructions.
 
 Keep feature-specific components close to their page or feature; keep shared primitives in a clearly named common directory.
 
 ## Build, Test, and Development Commands
 
-No package manifest or scripts are present yet. Once the app scaffold is added, document the canonical commands here and in `package.json`. Expected examples are `npm install`, `npm run dev` for local development, `npm run build` for a production build, `npm run lint` for static checks, and `npm test` for the test suite. Do not claim a command is supported until it exists in the project scripts.
+Use only scripts that exist in `package.json`: `npm run dev`, `npm run check`, `npm run build`, `npm run db:setup`, and `npm run verify:mvp`. There is currently no lint script, test script, or verified `tests/` directory.
 
 ## Coding Style & Naming Conventions
 
-Use two spaces for indentation, semicolons where the formatter requires them, and the repository formatter/linter as the source of truth. Name React components and page files in PascalCase (`ProductDetail.tsx`), utilities in camelCase (`formatCurrency.ts`), and database fields/tables in snake_case (`created_at`, `order_items`). Prefer explicit, small modules and avoid putting data-access logic directly in presentation components.
+Use two spaces for indentation, semicolons where the surrounding code uses them, and TypeScript compiler checks as the current source of truth. Use PascalCase for component-like modules, camelCase for functions/client fields, and snake_case for database fields/tables. Keep server/database logic in `server/` and migrations.
 
 ## Testing Guidelines
 
-Add tests alongside new behavior under `tests/` or the project’s established test convention. Cover checkout totals, authentication boundaries, inventory/order transitions, and API error states. Use descriptive names such as `product-detail.spec.tsx`; include regression coverage for bug fixes.
+Add tests alongside new behavior when a test runner is introduced. At minimum cover checkout totals, authentication boundaries, order transitions, invoice behavior, and API error states. Until then, label automated coverage as unverified and run the available TypeScript/build/MVP verification commands.
 
 ## Commit & Pull Request Guidelines
 
@@ -32,4 +36,4 @@ The checkout has no readable commit history yet, so use imperative, concise subj
 
 ## Security & Configuration
 
-Never commit passwords, API keys, tokens, or production customer data. Store local secrets in ignored environment files, validate authentication and authorization on the server, and treat product/customer/order data as sensitive. Database migrations must preserve the documented relationships and constraints.
+Never commit passwords, API keys, tokens, or production customer data. Store local secrets in ignored environment files, validate authentication and authorization on the server, and treat product/customer/order data as sensitive. Database migrations must preserve documented relationships and constraints. Never claim production behavior or capacity without evidence.

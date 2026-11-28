@@ -1,0 +1,32 @@
+# Progress tracker
+
+## Completed and verified in code
+
+- Customer storefront, catalog, product detail, cart, checkout, accounts, profiles, and My Orders.
+- Admin authentication, product CRUD, variant editing, image management, order status actions, cancellation/rejection reasons, date/city/product filtering, and order invoice card.
+- QR-containing invoice download and admin CSV order export.
+- Developer insights screens for overview, capacity, monthly usage, maintenance, storefront preview, events, and errors.
+- Apple-inspired white UI refinements, safe-area support, and frozen order controls.
+- TypeScript check and production build passed during the latest implementation task.
+
+## Active or incomplete
+
+- No measured production maximum load or supported concurrent-user capacity.
+- Direct Google Sheets sync is not implemented; export is CSV only.
+- Payment, inventory reservation, delivery workflow, notifications, and automated backups are incomplete.
+- Durable object storage/CDN media lifecycle is not fully verified.
+- Automated test suite is not present in the current checkout.
+
+## Blockers and risks
+
+- Production metrics and Neon billing usage require access to the deployed environment/provider console.
+- Load capacity cannot be stated responsibly without a representative load test.
+- In-memory operational/rate-limit state may not coordinate across multiple server instances.
+
+## Next steps
+
+1. Add focused automated tests for authentication, checkout totals, order transitions, invoice rendering, and API error states.
+2. Run controlled load tests at 25, 50, and 100 concurrent users in a safe environment.
+3. Add shared rate limiting, structured logs, monitoring, backups, and staging deployment safeguards.
+4. Decide whether live Google Sheets synchronization is required; if yes, define credentials, ownership, retry, and duplicate-handling rules.
+5. Add payments, delivery fees, inventory, and notification integrations only after their data contracts are defined.

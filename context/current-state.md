@@ -1,0 +1,30 @@
+# Current state
+
+This file records behavior found in the current checkout. It is not a roadmap.
+
+## Verified implementation
+
+- The client is a Vite-built TypeScript application in `src/main.ts` with customer, admin, and developer route branches.
+- Customer routes include shop, product detail, cart, login/signup, profile, and My Orders.
+- Customers can create an account, save Myanmar delivery details, place orders, view statuses, request cancellation with a reason, and download an invoice HTML file containing a QR link.
+- Admin authentication, product CRUD, product variants, image upload/cover controls, order tabs, date/city/product filters, status actions, reject/cancel reasons, and invoice-card rendering are implemented in the client and server.
+- Admin order export is a CSV endpoint compatible with spreadsheet import. A direct Google Sheets API connection is not implemented.
+- Developer insights provide overview, capacity, monthly usage, maintenance, storefront preview, event logs, and error logs using application data and configured plan constants.
+- `migrations/001_shop.sql` defines products, variants, orders, order items, order requests, admin settings, customer accounts, sessions, and operational log tables.
+- `npm run check` and `npm run build` pass in the current checkout. `npm run verify:mvp` exists but has not been run as part of this documentation task.
+
+## Mock, approximate, or incomplete behavior
+
+- Neon Free limits shown in the insights UI are plan reference values, not a measured hard capacity for this application.
+- Capacity and throughput values are based on available database/application observations; no production load test has established a safe maximum.
+- The invoice QR uses the QR Server URL and points to a storefront order URL. QR image availability depends on that external service.
+- “Export for Google Sheets” functionality is CSV export/import compatibility, not live sheet synchronization.
+- Maintenance controls, storefront preview, and insights are implemented UI/API behavior, but their operational effect and production authorization have not been independently load-tested here.
+- Payment processing, email/SMS notifications, inventory reservation, delivery integration, automated backups, and durable media lifecycle are incomplete.
+- No `tests/` directory or `test` script is present in `package.json`; automated test coverage is therefore unverified.
+
+## Unverified
+
+- Production deployment health, current database contents, real traffic volume, and actual Neon billing usage.
+- A maximum concurrent-user or request limit.
+- End-to-end behavior against the production Vercel and Neon environments.
