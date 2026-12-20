@@ -19,7 +19,7 @@ This file records behavior found in the current checkout. It is not a roadmap.
 - The manual order close control shows only a cross icon while open. Product catalog cards show a preview image in a responsive two column grid.
 - Admin Orders provides Pending, Confirmed, Rejected, and Cancelled views, defaults the date filter to today, and keeps City, Product, and Customer filters in a menu.
 - Manual order creation opens from a compact Add order button, and the admin order tabs include All orders.
-- The compact Add order control renders a single “+ Add order” label without a duplicated CSS plus. The All tab clears the date constraint and shows orders from every date; status tabs retain the current-day default. The Products page keeps the new-product fields visible in a dedicated form card rather than hiding them behind a toggle.
+- The compact Add order control renders a single “+ Add order” label without a duplicated CSS plus. The All tab clears the date constraint and shows orders from every date; status tabs retain the current-day default. Add product detail opens in a centered floating form card over a transparent black backdrop; the catalog remains behind the modal.
 - Admin order export is a CSV endpoint compatible with spreadsheet import. A direct Google Sheets API connection is not implemented.
 - Developer insights provide overview, capacity, monthly usage, maintenance, storefront preview, event logs, and error logs using application data and configured plan constants.
 - Developer Insights includes a Deployment screen showing safe hosting metadata such as environment, deployment URL and ID, branch, and commit SHA when provider variables are available.
