@@ -3,6 +3,7 @@
 ## Completed and verified in code
 
 - Removed the separate Telegram OAuth provider flow while preserving Telegram Mini App authentication.
+- Added the admin login “Request reset” link to the developer login route.
 
 - Customer storefront, catalog, product detail, cart, checkout, accounts, profiles, and My Orders.
 - Admin authentication, product CRUD, variant editing, image management, order status actions, cancellation/rejection reasons, date/city/product filtering, and order invoice card.

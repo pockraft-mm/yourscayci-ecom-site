@@ -8,6 +8,7 @@ This file records behavior found in the current checkout. It is not a roadmap.
 - Customer routes include shop, product detail, cart, login/signup, profile, and My Orders.
 - Customers can create an account, save Myanmar delivery details, place orders, view statuses, request cancellation with a reason, and download an invoice HTML file containing a QR link.
 - Admin authentication, product CRUD, product variants, image upload/cover controls, order tabs, date/city/product filters, status actions, reject/cancel reasons, and invoice-card rendering are implemented in the client and server.
+- The admin sign-in screen includes a “Request reset” link back to the protected developer access screen.
 - Admin order export is a CSV endpoint compatible with spreadsheet import. A direct Google Sheets API connection is not implemented.
 - Developer insights provide overview, capacity, monthly usage, maintenance, storefront preview, event logs, and error logs using application data and configured plan constants.
 - Telegram Mini App authentication remains available for users opening the storefront from Telegram; separate Telegram OAuth provider sign-in is not implemented.
