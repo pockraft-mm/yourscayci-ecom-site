@@ -25,6 +25,7 @@ Interactive controls are generally sized for comfortable touch use, with 44px mi
 - The manual order overlay uses a shared modal body wrapper so the header, form, and footer remain aligned across viewport sizes.
 - The overlay shell stacks its header and body vertically so no backdrop gap appears between card sections.
 - The open manual order header uses a compact close icon, and the product catalog uses two column preview cards on desktop with a single column fallback on small screens.
+- Product catalog cards open as centered 75%-viewport editor modals over a transparent black backdrop. Backdrop click and Escape close the modal.
 
 ## Rules for future UI work
 

@@ -15,6 +15,7 @@
 - Added the developer Deployment screen and protected deployment metadata endpoint.
 - Added a production-oriented Insights Overview with protected health checks, live operating signals, request/error trends, and an operational status panel.
 - Created the editable MVP PRD for the production Developer Insights dashboard in `docs/PRD.html` with supporting planning Markdown.
+- Made product catalog cards clickable modal editors with a dimmed backdrop and responsive close behavior.
 
 - Customer storefront, catalog, product detail, cart, checkout, accounts, profiles, and My Orders.
 - Admin authentication, product CRUD, variant editing, image management, order status actions, cancellation/rejection reasons, date/city/product filtering, and order invoice card.

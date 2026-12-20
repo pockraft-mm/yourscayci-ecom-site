@@ -17,6 +17,7 @@ This file records behavior found in the current checkout. It is not a roadmap.
 - The modal uses one shared body wrapper for consistent alignment across desktop and mobile sizes.
 - The modal header and body stack as one continuous card without a gap.
 - The manual order close control shows only a cross icon while open. Product catalog cards show a preview image in a responsive two column grid.
+- Product catalog cards are clickable modal triggers. Opening a product shows its editor in a centered card sized to 75% of the viewport over a dimmed transparent black backdrop. Clicking the backdrop or pressing Escape closes the editor.
 - Admin Orders provides Pending, Confirmed, Rejected, and Cancelled views, defaults the date filter to today, and keeps City, Product, and Customer filters in a menu.
 - Manual order creation opens from a compact Add order button, and the admin order tabs include All orders.
 - The compact Add order control renders a single “+ Add order” label without a duplicated CSS plus. The All tab clears the date constraint and shows orders from every date; status tabs retain the current-day default. Add product detail opens in a centered floating form card over a transparent black backdrop; the catalog remains behind the modal.
