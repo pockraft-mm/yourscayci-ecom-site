@@ -13,6 +13,7 @@
 - Added the admin login “Request reset” link to the developer login route.
 - Refreshed the admin shell with white/lavender navigation and responsive menu styling.
 - Added the developer Deployment screen and protected deployment metadata endpoint.
+- Added a production-oriented Insights Overview with protected health checks, live operating signals, request/error trends, and an operational status panel.
 
 - Customer storefront, catalog, product detail, cart, checkout, accounts, profiles, and My Orders.
 - Admin authentication, product CRUD, variant editing, image management, order status actions, cancellation/rejection reasons, date/city/product filtering, and order invoice card.
@@ -34,6 +35,7 @@
 - Production metrics and Neon billing usage require access to the deployed environment/provider console.
 - Load capacity cannot be stated responsibly without a representative load test.
 - In-memory operational/rate-limit state may not coordinate across multiple server instances.
+- External uptime monitoring, alert delivery, provider billing metrics, deployment history, and rollback controls remain incomplete.
 
 ## Next steps
 

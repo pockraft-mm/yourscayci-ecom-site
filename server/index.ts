@@ -285,6 +285,33 @@ export async function route(req: IncomingMessage, res: ServerResponse) {
       commitMessage: process.env.VERCEL_GIT_COMMIT_MESSAGE || '',
     });
   }
+  if (req.method === 'GET' && path === '/api/developer/health') {
+    const databaseStarted = Date.now();
+    const [database, activity, orders, users, storage, connections, maintenance] = await Promise.all([
+      pool.query('SELECT 1'),
+      pool.query("SELECT count(*) FILTER (WHERE event_type='request')::int AS requests_hour, count(*) FILTER (WHERE event_type='request' AND created_at >= now() - interval '1 minute')::int AS requests_minute, count(*) FILTER (WHERE event_type='error')::int AS errors_hour FROM system_events WHERE created_at >= now() - interval '1 hour'"),
+      pool.query("SELECT count(*)::int AS today, count(*) FILTER (WHERE status NOT IN ('Cancelled'))::int AS successful_today FROM orders WHERE created_at >= current_date"),
+      pool.query("SELECT count(*)::int AS total, (SELECT count(DISTINCT user_id)::int FROM system_events WHERE event_type='request' AND user_id IS NOT NULL AND created_at >= now() - interval '15 minutes') AS active_15m FROM customer_accounts"),
+      pool.query('SELECT pg_database_size(current_database())::bigint AS bytes'),
+      pool.query("SELECT current_setting('max_connections')::int AS max, (SELECT count(*)::int FROM pg_stat_activity WHERE datname = current_database()) AS active"),
+      pool.query("SELECT value FROM admin_settings WHERE key = 'maintenance_mode'"),
+    ]);
+    const requestStats = activity.rows[0];
+    const requestCount = Number(requestStats.requests_hour) || 0;
+    const errorCount = Number(requestStats.errors_hour) || 0;
+    return send(res, {
+      environment: process.env.VERCEL_ENV || process.env.NODE_ENV || 'development',
+      generatedAt: new Date().toISOString(),
+      database: { ok: database.rows.length === 1, latencyMs: Date.now() - databaseStarted },
+      maintenance: maintenance.rows[0]?.value === 'on',
+      requests: { minute: Number(requestStats.requests_minute) || 0, hour: requestCount, errorsHour: errorCount, errorRate: requestCount ? Math.round(errorCount / requestCount * 10000) / 100 : 0 },
+      orders: { today: Number(orders.rows[0].today) || 0, successfulToday: Number(orders.rows[0].successful_today) || 0 },
+      users: { total: Number(users.rows[0].total) || 0, active15m: Number(users.rows[0].active_15m) || 0 },
+      storageBytes: String(storage.rows[0].bytes),
+      connections: connections.rows[0],
+      loggingMode: await getRequestLogging(),
+    });
+  }
   if (req.method === 'GET' && path === '/api/developer/maintenance') { const { rows } = await pool.query("SELECT value FROM admin_settings WHERE key = 'maintenance_mode'"); return send(res, { enabled: rows[0]?.value === 'on' }); }
   if (req.method === 'PATCH' && path === '/api/developer/maintenance') { const input = await body(req); if (typeof input.enabled !== 'boolean') return send(res, { error: 'enabled must be boolean' }, 400); await pool.query("INSERT INTO admin_settings(key,value) VALUES('maintenance_mode',$1) ON CONFLICT(key) DO UPDATE SET value=excluded.value", [input.enabled ? 'on' : 'off']); recordEvent({ eventType: 'maintenance', req, message: input.enabled ? 'enabled' : 'disabled' }); return send(res, { enabled: input.enabled }); }
   if (req.method === 'GET' && path === '/api/developer/users') {

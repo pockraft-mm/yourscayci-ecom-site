@@ -22,6 +22,7 @@ This file records behavior found in the current checkout. It is not a roadmap.
 - The compact Add order control renders a single “+ Add order” label without a duplicated CSS plus. The All tab clears the date constraint and shows orders from every date; status tabs retain the current-day default. Add product detail opens in a centered floating form card over a transparent black backdrop; the catalog remains behind the modal.
 - Admin order export is a CSV endpoint compatible with spreadsheet import. A direct Google Sheets API connection is not implemented.
 - Developer insights provide overview, capacity, monthly usage, maintenance, storefront preview, event logs, and error logs using application data and configured plan constants.
+- Developer Insights Overview now reads a protected health endpoint with database latency and availability, maintenance state, request volume, recorded error rate, active customers, orders today, database storage, connection usage, logging mode, environment, and a 12-month request/error chart.
 - Developer Insights includes a Deployment screen showing safe hosting metadata such as environment, deployment URL and ID, branch, and commit SHA when provider variables are available.
 - Telegram Mini App authentication remains available for users opening the storefront from Telegram; separate Telegram OAuth provider sign-in is not implemented.
 - `migrations/001_shop.sql` defines products, variants, orders, order items, order requests, admin settings, customer accounts, sessions, and operational log tables.
@@ -34,6 +35,7 @@ This file records behavior found in the current checkout. It is not a roadmap.
 - The invoice QR uses the QR Server URL and points to a storefront order URL. QR image availability depends on that external service.
 - “Export for Google Sheets” functionality is CSV export/import compatibility, not live sheet synchronization.
 - Maintenance controls, storefront preview, and insights are implemented UI/API behavior, but their operational effect and production authorization have not been independently load-tested here.
+- The Overview dashboard uses application and database signals. Provider billing, external uptime, deployment history, rollback controls, and alert delivery are not integrated.
 - Payment processing, email/SMS notifications, inventory reservation, delivery integration, automated backups, and durable media lifecycle are incomplete.
 - No `tests/` directory or `test` script is present in `package.json`; automated test coverage is therefore unverified.
 

@@ -31,3 +31,9 @@ The dashboard uses Neon Free plan reference values and application observations;
 ## 2026-11-28 — Order controls use a frozen top/filter layout
 
 Order tabs and refresh remain in the top menu while date/city/product filters remain visible as the table scrolls. Consequence: future table changes must preserve the isolated scroll container and sticky controls.
+
+## 2026-12-21 — Production overview uses application health signals
+
+The developer Overview now reads a protected `/api/developer/health` endpoint for database latency and availability, request and error counts, customer activity, orders, storage, connections, maintenance state, environment, and logging mode. The dashboard presents these as operational signals and keeps external uptime, provider billing, and deployment history outside the current implementation until their data sources are connected.
+
+Consequence: the screen is useful for application-level diagnosis while production availability and provider-level capacity remain unverified.

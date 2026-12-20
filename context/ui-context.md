@@ -13,6 +13,7 @@ Interactive controls are generally sized for comfortable touch use, with 44px mi
 - Modal invoice card showing customer, phone, address, note when present, line items, total, QR image, thanks message, and download action.
 - Developer insights sidebar, KPI cards, gauges, charts, maintenance controls, preview, and event/error tables.
 - Developer insights includes a Deployment navigation screen with release metadata cards and a deployment details panel.
+- Developer Insights Overview uses a green or amber production health banner, KPI cards, request/error trend charts, and a production checks panel for database, storefront, and request logging state.
 - Admin console uses a white-and-lavender shadcn-inspired shell with active section navigation, icon buttons, elevated cards, and responsive mobile menu treatment.
 - Admin navigation includes Customers and Storefront preview; the preview frame disables interaction, and the Orders section includes a collapsible manual order form.
 - Orders use a compact shop operations list with a tabbed toolbar, filter controls, dense customer and item rows, and status actions. Manual orders use a card form with grouped customer details and item lines.
