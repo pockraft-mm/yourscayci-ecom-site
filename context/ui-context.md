@@ -17,6 +17,7 @@ Interactive controls are generally sized for comfortable touch use, with 44px mi
 - Admin navigation includes Customers and Storefront preview; the preview frame disables interaction, and the Orders section includes a collapsible manual order form.
 - Orders use a compact shop operations list with a tabbed toolbar, filter controls, dense customer and item rows, and status actions. Manual orders use a card form with grouped customer details and item lines.
 - Orders now use Pending, Confirmed, Rejected, and Cancelled tabs. The date selector is in the lower filter bar with today selected by default; City, Product, and Customer filters live in a three dot menu.
+- The manual order entry is represented by a compact “+ Add order” control, and the Orders tabs include an All orders view.
 - Opening the manual order card presents a large centered form over a transparent black backdrop; the card remains responsive and scrollable on small screens.
 - The overlay is a single aligned card surface with one shared width for its header and form body.
 - The manual order overlay uses a shared modal body wrapper so the header, form, and footer remain aligned across viewport sizes.
