@@ -19,6 +19,7 @@ Interactive controls are generally sized for comfortable touch use, with 44px mi
 - Opening the manual order card presents a large centered form over a transparent black backdrop; the card remains responsive and scrollable on small screens.
 - The overlay is a single aligned card surface with one shared width for its header and form body.
 - The manual order overlay uses a shared modal body wrapper so the header, form, and footer remain aligned across viewport sizes.
+- The overlay shell stacks its header and body vertically so no backdrop gap appears between card sections.
 
 ## Rules for future UI work
 
