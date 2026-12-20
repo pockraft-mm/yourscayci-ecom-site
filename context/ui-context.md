@@ -14,6 +14,7 @@ Interactive controls are generally sized for comfortable touch use, with 44px mi
 - Developer insights sidebar, KPI cards, gauges, charts, maintenance controls, preview, and event/error tables.
 - Admin console uses a white-and-lavender shadcn-inspired shell with active section navigation, icon buttons, elevated cards, and responsive mobile menu treatment.
 - Admin navigation includes Customers and Storefront preview; the preview frame disables interaction, and the Orders section includes a collapsible manual order form.
+- Orders use a compact shop operations list with a tabbed toolbar, filter controls, dense customer and item rows, and status actions. Manual orders use a card form with grouped customer details and item lines.
 
 ## Rules for future UI work
 
