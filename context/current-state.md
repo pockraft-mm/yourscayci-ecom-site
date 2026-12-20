@@ -10,6 +10,7 @@ This file records behavior found in the current checkout. It is not a roadmap.
 - Admin authentication, product CRUD, product variants, image upload/cover controls, order tabs, date/city/product filters, status actions, reject/cancel reasons, and invoice-card rendering are implemented in the client and server.
 - Admin order export is a CSV endpoint compatible with spreadsheet import. A direct Google Sheets API connection is not implemented.
 - Developer insights provide overview, capacity, monthly usage, maintenance, storefront preview, event logs, and error logs using application data and configured plan constants.
+- Telegram Mini App authentication remains available for users opening the storefront from Telegram; separate Telegram OAuth provider sign-in is not implemented.
 - `migrations/001_shop.sql` defines products, variants, orders, order items, order requests, admin settings, customer accounts, sessions, and operational log tables.
 - `npm run check` and `npm run build` pass in the current checkout. `npm run verify:mvp` exists but has not been run as part of this documentation task.
 

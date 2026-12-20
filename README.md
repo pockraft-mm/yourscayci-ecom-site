@@ -8,7 +8,7 @@ Yours CayCi is a simple TypeScript storefront and order-management system for My
 - Customers can create an account with email or Myanmar phone + password, save delivery details, place orders, request cancellation, and view order status.
 - Admin authentication, product CRUD, product variants, image uploads, cover-photo controls, order details, date sorting, status updates, and reports are implemented.
 - Neon database setup and Vercel deployment are connected. The production API route is working.
-- Telegram sign-in is paused. Its server-side OAuth code remains optional and is hidden unless its credentials are configured.
+- Telegram Mini App login is supported for customers who open the storefront from the Telegram app. Separate Telegram OAuth sign-in is not supported.
 
 ## Local Development
 
@@ -26,10 +26,6 @@ Required ignored environment values are in `.env.example`: `DATABASE_URL`, `ADMI
 ## Production Workflow
 
 Vercel builds with `npm run build`; Neon provides `DATABASE_URL`. After changing schema or environment variables, redeploy and run `npm run verify:mvp` against a safe environment. The admin portal is available through the private admin URL configured by the application, not the customer navigation.
-
-## Paused Telegram Sign-in
-
-No Telegram setup is required while this feature is paused. If resumed, register the production origin and callback in BotFather Login Widget, then add `TELEGRAM_CLIENT_ID`, `TELEGRAM_CLIENT_SECRET`, and `TELEGRAM_REDIRECT_URI` to Vercel. The Bot API token alone is not sufficient for the current OIDC implementation. Test login, callback validation, account creation, and incomplete-profile completion before enabling it for customers.
 
 ## Known Limitations and Capacity
 

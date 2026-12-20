@@ -6,7 +6,7 @@ type Item={tone:string;variant:number;quantity:number}; type Order={id:number;cu
 type CustomerProfile={id:string;email:string|null;name:string;phone:string;city:string;deliveryAddress:string};
 let customerProfile:CustomerProfile|null=null;
 let customerSessionChecked=false;
-let socialProviders={telegram:false,tiktok:false};
+let socialProviders={tiktok:false};
 const API='/api'; let products:Product[]=[],orders:Order[]=JSON.parse(localStorage.getItem('yc_orders_cache')||'[]'),cart:Item[]=JSON.parse(localStorage.getItem('yc_cart')||'[]'),isAdmin=false,isDeveloper=false,tab='orders',orderTab='active',orderDate='';
 let locale: 'en'|'mm' = localStorage.getItem('yc_locale')==='mm'?'mm':'en';
 type BannerView={fit:'cover'|'contain';position:'top'|'center'|'bottom';zoom:number;x:number;y:number};
@@ -268,7 +268,7 @@ async function start(){
   const catalogRequest=api<Product[]>('/products').catch(()=>null);
   let sessionError='';
   const sessionRequest=storefrontSession().catch(error=>{if(miniAppData())sessionError=(error as Error).message;return null});
-  const providersRequest=location.pathname.startsWith('/signup')||location.pathname==='/login'?api<{telegram:boolean;tiktok:boolean}>('/customer/providers').catch(()=>null):Promise.resolve(null);
+  const providersRequest=location.pathname.startsWith('/signup')||location.pathname==='/login'?api<{tiktok:boolean}>('/customer/providers').catch(()=>null):Promise.resolve(null);
   api<{maintenance:boolean}>('/store/status').then(status=>{if(status.maintenance)maintenanceScreen()}).catch(()=>{});
   try{
     const cached=cachedCatalog();

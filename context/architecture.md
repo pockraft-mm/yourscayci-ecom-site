@@ -19,7 +19,7 @@
 - `server/index.ts`: HTTP routing, authentication/session checks, order/product APIs, admin APIs, exports, and operational endpoints.
 - `server/setup.ts`: database setup/seed entry point.
 - `server/verify-mvp.ts`: signup-to-order/admin-confirmation verification script.
-- `server/social.ts` and `server/telegram.ts`: optional social/Telegram integration code; Telegram sign-in is currently paused.
+- `server/social.ts`: optional TikTok OAuth integration; `server/telegram.ts` verifies Telegram Mini App login data.
 - `migrations/001_shop.sql`: relational schema.
 
 ## Data flow

@@ -2,6 +2,8 @@
 
 ## Completed and verified in code
 
+- Removed the separate Telegram OAuth provider flow while preserving Telegram Mini App authentication.
+
 - Customer storefront, catalog, product detail, cart, checkout, accounts, profiles, and My Orders.
 - Admin authentication, product CRUD, variant editing, image management, order status actions, cancellation/rejection reasons, date/city/product filtering, and order invoice card.
 - QR-containing invoice download and admin CSV order export.

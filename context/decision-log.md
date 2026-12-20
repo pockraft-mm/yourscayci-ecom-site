@@ -8,9 +8,9 @@ The application uses Neon PostgreSQL through `pg` and `DATABASE_URL`. This keeps
 
 The existing implementation renders through `src/main.ts` without React or Flutter. Future changes should fit this architecture unless a migration is explicitly planned. Consequence: route/UI changes use existing render and bind patterns.
 
-## 2026-11-28 — Telegram sign-in is paused
+## 2026-12-20 — Keep Telegram Mini App login only
 
-Telegram code remains optional but the customer flow is hidden unless configured. Consequence: Telegram credentials and callback behavior must be revalidated before re-enabling it.
+Customers opening the storefront from Telegram may authenticate through the Mini App data flow. Separate Telegram OAuth sign-in was removed to avoid maintaining two Telegram login paths.
 
 ## 2026-11-28 — Spreadsheet export is CSV compatibility
 
