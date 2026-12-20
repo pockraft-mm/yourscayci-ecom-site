@@ -23,3 +23,7 @@ Yours CayCi is an e-commerce MVP for selling stockings to customers in Myanmar. 
 Implemented scope includes catalog browsing, product details, cart, checkout, customer accounts, delivery profiles, order status, cancellation requests, admin product/order management, invoice card/download, order CSV export, and developer insights.
 
 Payments, delivery fulfillment, inventory accounting, notifications, direct Google Sheets synchronization, measured capacity guarantees, and automated production operations are not part of the verified implementation.
+
+## Product planning
+
+The production Developer Insights dashboard PRD is available at [`docs/PRD.html`](../docs/PRD.html). Supporting planning notes are in [`docs/vision.md`](../docs/vision.md), [`docs/roadmap.md`](../docs/roadmap.md), and the remaining files in `docs/`.
