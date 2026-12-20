@@ -12,6 +12,7 @@ This file records behavior found in the current checkout. It is not a roadmap.
 - The admin console has an interactive Orders, Products, Reports, and Settings menu with white/lavender responsive styling.
 - Admins can create manual orders with customer contact and delivery details; catalog prices and totals are calculated by the server. The Customers tab reads the existing customer account table, and Storefront preview displays the public shop without interactive controls.
 - The manual order form is presented as a card, and the order list uses a compact operations layout with clearer row hierarchy and status controls.
+- The manual order card opens as a large modal overlay with a dimmed transparent black backdrop.
 - Admin order export is a CSV endpoint compatible with spreadsheet import. A direct Google Sheets API connection is not implemented.
 - Developer insights provide overview, capacity, monthly usage, maintenance, storefront preview, event logs, and error logs using application data and configured plan constants.
 - Telegram Mini App authentication remains available for users opening the storefront from Telegram; separate Telegram OAuth provider sign-in is not implemented.

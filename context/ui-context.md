@@ -15,6 +15,7 @@ Interactive controls are generally sized for comfortable touch use, with 44px mi
 - Admin console uses a white-and-lavender shadcn-inspired shell with active section navigation, icon buttons, elevated cards, and responsive mobile menu treatment.
 - Admin navigation includes Customers and Storefront preview; the preview frame disables interaction, and the Orders section includes a collapsible manual order form.
 - Orders use a compact shop operations list with a tabbed toolbar, filter controls, dense customer and item rows, and status actions. Manual orders use a card form with grouped customer details and item lines.
+- Opening the manual order card presents a large centered form over a transparent black backdrop; the card remains responsive and scrollable on small screens.
 
 ## Rules for future UI work
 
