@@ -5,6 +5,7 @@
 - Added manual order creation, an admin Customers tab backed by existing accounts, and a storefront preview tab.
 - Refined the Orders UI into a compact industry style list and card based manual order workflow.
 - Made the manual order card a large modal overlay with a dimmed backdrop.
+- Added product preview thumbnails and a responsive two column admin catalog layout.
 - Removed the separate Telegram OAuth provider flow while preserving Telegram Mini App authentication.
 - Added the admin login “Request reset” link to the developer login route.
 - Refreshed the admin shell with white/lavender navigation and responsive menu styling.
