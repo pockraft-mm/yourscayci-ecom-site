@@ -44,6 +44,14 @@
 .manual-order[open] .manual-order-customer{padding-top:4px}.manual-order[open] .manual-order-items{background:#faf9ff}.manual-order[open] summary em{color:#fff;background:#7c3aed;border-color:#7c3aed}.manual-order[open] summary em::after{content:'  ×';font-size:15px}
 @media(max-width:640px){.manual-order[open]{padding:10px}.manual-order[open] summary{padding:18px}.manual-order[open] .manual-order-form{max-height:calc(100vh - 120px);padding:0 18px 18px}}
 
+.manual-order[open]{padding:0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;background:transparent!important;overflow:hidden}
+.manual-order[open]::before{content:'';position:absolute;inset:0;background:rgba(12,10,18,.72);z-index:-1}
+.manual-order[open] summary,.manual-order[open] .manual-order-form{width:100%;box-sizing:border-box}
+.manual-order[open] summary,.manual-order[open] .manual-order-form{width:min(820px,calc(100% - 48px));box-sizing:border-box}
+.manual-order[open] summary{border-radius:20px 20px 0 0;box-shadow:none}
+.manual-order[open] .manual-order-form{max-height:none;border-radius:0 0 20px 20px;box-shadow:none}
+@media(max-width:640px){.manual-order[open]{padding:10px!important}.manual-order[open] summary,.manual-order[open] .manual-order-form{width:calc(100% - 20px)}.manual-order[open] summary{border-radius:16px 16px 0 0}.manual-order[open] .manual-order-form{border-radius:0 0 16px 16px}}
+
 @media(max-width:380px){
   header nav{justify-content:flex-start}.brand small{display:none}.variant-buttons{grid-template-columns:1fr}.page-title h1{font-size:26px}.detail-info h1{font-size:32px}
 }

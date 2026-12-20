@@ -16,6 +16,7 @@ Interactive controls are generally sized for comfortable touch use, with 44px mi
 - Admin navigation includes Customers and Storefront preview; the preview frame disables interaction, and the Orders section includes a collapsible manual order form.
 - Orders use a compact shop operations list with a tabbed toolbar, filter controls, dense customer and item rows, and status actions. Manual orders use a card form with grouped customer details and item lines.
 - Opening the manual order card presents a large centered form over a transparent black backdrop; the card remains responsive and scrollable on small screens.
+- The overlay is a single aligned card surface with one shared width for its header and form body.
 
 ## Rules for future UI work
 
