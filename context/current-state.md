@@ -10,6 +10,7 @@ This file records behavior found in the current checkout. It is not a roadmap.
 - Admin authentication, product CRUD, product variants, image upload/cover controls, order tabs, date/city/product filters, status actions, reject/cancel reasons, and invoice-card rendering are implemented in the client and server.
 - The admin sign-in screen includes a “Request reset” link back to the protected developer access screen.
 - The admin console has an interactive Orders, Products, Reports, and Settings menu with white/lavender responsive styling.
+- Admins can create manual orders with customer contact and delivery details; catalog prices and totals are calculated by the server. The Customers tab reads the existing customer account table, and Storefront preview displays the public shop without interactive controls.
 - Admin order export is a CSV endpoint compatible with spreadsheet import. A direct Google Sheets API connection is not implemented.
 - Developer insights provide overview, capacity, monthly usage, maintenance, storefront preview, event logs, and error logs using application data and configured plan constants.
 - Telegram Mini App authentication remains available for users opening the storefront from Telegram; separate Telegram OAuth provider sign-in is not implemented.

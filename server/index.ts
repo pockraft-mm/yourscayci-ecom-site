@@ -98,7 +98,7 @@ async function listProducts() {
   return rows.map(p => ({ name: p.name, tone: p.tone, description: p.description, images: (p.images as string[]).map(imageUrl), coverFit: p.cover_fit === 'contain' ? 'contain' : 'cover', coverPosition: ['top','center','bottom'].includes(p.cover_position) ? p.cover_position : 'center', coverZoom: p.cover_zoom, priceNote: p.price_note, prices: variants.filter(v => v.product_tone === p.tone).map(v => ({ group: v.size_group, label: v.label, fit: v.fit, price: `${Number(v.price_ks).toLocaleString()} Ks` })) }));
 }
 
-async function placeOrder(customer: string, phone: string, address: string, note: string, items: Item[], userId: string) {
+async function placeOrder(customer: string, phone: string, address: string, note: string, items: Item[], userId: string | null) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -393,6 +393,25 @@ export async function route(req: IncomingMessage, res: ServerResponse) {
   if (req.method === 'GET' && path === '/api/admin/session') return send(res, { authenticated: await admin(req) });
   if (req.method === 'POST' && path === '/api/admin/logout') { await revokeStaffSession('admin', req); return send(res, { ok: true }, 200, { 'Set-Cookie': clearStaffCookie('admin') }); }
   if (path.startsWith('/api/admin/') && !await admin(req)) return send(res, { error: 'Unauthorized' }, 401);
+  if (req.method === 'GET' && path === '/api/admin/customers') {
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    const page = Math.max(1, Math.min(100000, Number.parseInt(url.searchParams.get('page') ?? '1', 10) || 1));
+    const [customers, count] = await Promise.all([
+      pool.query('SELECT id::text, email, name, phone, city, delivery_address AS "deliveryAddress", created_at AS "createdAt" FROM customer_accounts ORDER BY created_at DESC, id DESC LIMIT 25 OFFSET $1', [(page - 1) * 25]),
+      pool.query('SELECT count(*)::int AS total FROM customer_accounts'),
+    ]);
+    return send(res, { customers: customers.rows, page, total: count.rows[0].total, pageSize: 25 });
+  }
+  if (req.method === 'POST' && path === '/api/admin/orders/manual') {
+    const input = await body(req);
+    const customer = String(input.customer ?? '').trim();
+    const phone = String(input.phone ?? '').trim();
+    const address = String(input.address ?? '').trim();
+    const note = String(input.note ?? '').trim();
+    if (!customer || customer.length > 120 || !phone || phone.length > 40 || !address || address.length > 500 || note.length > 1000 || !Array.isArray(input.items) || !input.items.length || input.items.length > 50) return send(res, { error: 'Enter customer, phone, address and at least one product' }, 400);
+    try { return send(res, await placeOrder(customer, phone, address, note, input.items as Item[], null), 201); }
+    catch (error) { return send(res, { error: (error as Error).message }, 400); }
+  }
   if (req.method === 'PATCH' && path === '/api/admin/banner') { const input = await body(req); const validView=(view:unknown)=>{const item=view as Record<string,unknown>;return !!item&&['cover','contain'].includes(String(item.fit))&&['top','center','bottom'].includes(String(item.position))&&Number.isInteger(item.zoom)&&Number(item.zoom)>=100&&Number(item.zoom)<=180&&Number.isFinite(Number(item.x))&&Number(item.x)>=0&&Number(item.x)<=100&&Number.isFinite(Number(item.y))&&Number(item.y)>=0&&Number(item.y)<=100}; const mobile=typeof input.mobile==='string'?input.mobile:input.desktop; if (typeof input.desktop !== 'string' || !input.desktop.startsWith('data:image/') || typeof mobile !== 'string' || !mobile.startsWith('data:image/') || !validView(input.desktopView) || !validView(input.mobileView)) return send(res, { error: 'Banner image and view settings are required' }, 400); const desktopView=input.desktopView as {fit:string;position:string;zoom:number;x:number;y:number},mobileView=input.mobileView as {fit:string;position:string;zoom:number;x:number;y:number}; await pool.query('INSERT INTO admin_settings(key,value) VALUES ($1,$2),($3,$4),($5,$6),($7,$8),($9,$10),($11,$12),($13,$14),($15,$16),($17,$18),($19,$20),($21,$22),($23,$24),($25,$26) ON CONFLICT(key) DO UPDATE SET value=excluded.value', ['store_banner_desktop',input.desktop,'store_banner_mobile',mobile,'store_banner_desktop_view',desktopView.fit,'store_banner_mobile_view',mobileView.fit,'store_banner_desktop_position',desktopView.position,'store_banner_mobile_position',mobileView.position,'store_banner_desktop_zoom',String(desktopView.zoom),'store_banner_mobile_zoom',String(mobileView.zoom),'store_banner_desktop_x',String(desktopView.x),'store_banner_desktop_y',String(desktopView.y),'store_banner_mobile_x',String(mobileView.x),'store_banner_mobile_y',String(mobileView.y)]); return send(res, { desktop: input.desktop, mobile, desktopView, mobileView }); }
   if (req.method === 'GET' && path === '/api/admin/orders') {
     const { rows } = await pool.query(`SELECT o.id, o.customer_name AS customer, o.customer_phone AS phone, o.delivery_address AS address, o.customer_note AS note, o.total_ks AS total, o.status, o.rejection_reason AS "rejectionReason", o.cancellation_reason AS "cancellationReason", o.cancel_requested AS "cancelRequested", o.created_at AS "createdAt", COALESCE(json_agg(json_build_object('tone', i.product_tone, 'variant', i.variant_index, 'quantity', i.quantity)) FILTER (WHERE i.order_id IS NOT NULL), '[]') AS items FROM orders o LEFT JOIN order_items i ON i.order_id = o.id GROUP BY o.id ORDER BY o.created_at DESC LIMIT 100`);

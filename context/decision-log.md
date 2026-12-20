@@ -1,5 +1,9 @@
 # Decision log
 
+## 2026-12-20 — Reuse customer accounts for admin view
+
+The Customers tab reads `customer_accounts` through an admin protected endpoint. Manual orders can be entered for people without an account, so their order has no account ID; this avoids creating login accounts without customer consent.
+
 ## 2026-11-28 — Neon/Postgres remains the source of truth
 
 The application uses Neon PostgreSQL through `pg` and `DATABASE_URL`. This keeps products, accounts, orders, sessions, and operational data server-controlled. Consequence: schema changes require migrations and deployment configuration.

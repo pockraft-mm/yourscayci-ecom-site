@@ -2,6 +2,7 @@
 
 ## Completed and verified in code
 
+- Added manual order creation, an admin Customers tab backed by existing accounts, and a storefront preview tab.
 - Removed the separate Telegram OAuth provider flow while preserving Telegram Mini App authentication.
 - Added the admin login “Request reset” link to the developer login route.
 - Refreshed the admin shell with white/lavender navigation and responsive menu styling.
