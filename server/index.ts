@@ -273,6 +273,18 @@ export async function route(req: IncomingMessage, res: ServerResponse) {
   if (req.method === 'GET' && path === '/api/developer/session') return send(res, { configured: !!superadminPasscode, authenticated: await developer(req) });
   if (req.method === 'POST' && path === '/api/developer/logout') { await revokeStaffSession('developer', req); return send(res, { ok: true }, 200, { 'Set-Cookie': clearStaffCookie('developer') }); }
   if (path.startsWith('/api/developer/') && !await developer(req)) return send(res, { error: 'Developer access required' }, 401);
+  if (req.method === 'GET' && path === '/api/developer/deployment') {
+    const host = String(process.env.VERCEL_URL || process.env.PUBLIC_SITE_URL || '').trim();
+    const deploymentUrl = host ? (host.startsWith('http') ? host : `https://${host}`) : '';
+    return send(res, {
+      environment: process.env.VERCEL_ENV || process.env.NODE_ENV || 'development',
+      deploymentUrl,
+      deploymentId: process.env.VERCEL_DEPLOYMENT_ID || '',
+      commit: process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || '',
+      branch: process.env.VERCEL_GIT_COMMIT_REF || process.env.GITHUB_REF_NAME || '',
+      commitMessage: process.env.VERCEL_GIT_COMMIT_MESSAGE || '',
+    });
+  }
   if (req.method === 'GET' && path === '/api/developer/maintenance') { const { rows } = await pool.query("SELECT value FROM admin_settings WHERE key = 'maintenance_mode'"); return send(res, { enabled: rows[0]?.value === 'on' }); }
   if (req.method === 'PATCH' && path === '/api/developer/maintenance') { const input = await body(req); if (typeof input.enabled !== 'boolean') return send(res, { error: 'enabled must be boolean' }, 400); await pool.query("INSERT INTO admin_settings(key,value) VALUES('maintenance_mode',$1) ON CONFLICT(key) DO UPDATE SET value=excluded.value", [input.enabled ? 'on' : 'off']); recordEvent({ eventType: 'maintenance', req, message: input.enabled ? 'enabled' : 'disabled' }); return send(res, { enabled: input.enabled }); }
   if (req.method === 'GET' && path === '/api/developer/users') {

@@ -17,6 +17,7 @@
 - `src/admin/insights.ts` and `src/admin/insights.css`: developer insights screens and styles.
 - `src/style.css` and `src/hig.css`: storefront/admin styling and Apple-HIG-inspired layout refinements.
 - `server/index.ts`: HTTP routing, authentication/session checks, order/product APIs, admin APIs, exports, and operational endpoints.
+- The developer Deployment screen reads non-secret provider metadata from server environment variables; credentials and customer data are never returned.
 - `server/setup.ts`: database setup/seed entry point.
 - `server/verify-mvp.ts`: signup-to-order/admin-confirmation verification script.
 - `server/social.ts`: optional TikTok OAuth integration; `server/telegram.ts` verifies Telegram Mini App login data.

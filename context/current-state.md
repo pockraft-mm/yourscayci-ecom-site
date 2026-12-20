@@ -17,6 +17,7 @@ This file records behavior found in the current checkout. It is not a roadmap.
 - The modal uses one shared body wrapper for consistent alignment across desktop and mobile sizes.
 - Admin order export is a CSV endpoint compatible with spreadsheet import. A direct Google Sheets API connection is not implemented.
 - Developer insights provide overview, capacity, monthly usage, maintenance, storefront preview, event logs, and error logs using application data and configured plan constants.
+- Developer Insights includes a Deployment screen showing safe hosting metadata such as environment, deployment URL and ID, branch, and commit SHA when provider variables are available.
 - Telegram Mini App authentication remains available for users opening the storefront from Telegram; separate Telegram OAuth provider sign-in is not implemented.
 - `migrations/001_shop.sql` defines products, variants, orders, order items, order requests, admin settings, customer accounts, sessions, and operational log tables.
 - `npm run check` and `npm run build` pass in the current checkout. `npm run verify:mvp` exists but has not been run as part of this documentation task.

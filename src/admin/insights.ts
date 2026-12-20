@@ -3,9 +3,10 @@ import './insights.css';
 type Month = {month:string; requests:number; errors:number; active_users:number; signups:number};
 type Monthly = {months:Month[]; loggingMode:string; generatedAt:string};
 type Capacity = {connections:{active:number;max:number};throughput:{requests_minute:number;peak_requests_minute:number;errors_hour:number};databaseBytes:string;loggingMode:string};
+type Deployment = {environment:string;deploymentUrl:string;deploymentId:string;commit:string;branch:string;commitMessage:string};
 type EventRow = {id:number;eventType:string;method:string|null;path:string|null;status:number|null;message:string|null;createdAt:string};
 type Events = {events:EventRow[];total:number;page:number;pageSize:number;truncated:boolean};
-const screens = [['overview','Overview','◫'],['capacity','Capacity','◉'],['usage','Monthly usage','▥'],['maintenance','Maintenance','⏻'],['preview','Storefront preview','▣'],['events','Event logs','≡'],['errors','Error logs','!']] as const;
+const screens = [['overview','Overview','◫'],['capacity','Capacity','◉'],['usage','Monthly usage','▥'],['deployment','Deployment','⌘'],['maintenance','Maintenance','⏻'],['preview','Storefront preview','▣'],['events','Event logs','≡'],['errors','Error logs','!']] as const;
 const escape = (value:unknown) => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const number = (value:number) => value.toLocaleString();
 const screen = () => location.pathname.split('/')[2] || 'overview';
@@ -64,6 +65,10 @@ export async function mountInsights(){
       }else if(key==='maintenance'){
         const data=await api<{enabled:boolean}>('maintenance',options);enabled=data.enabled;
         html=`<article class="insight-panel insight-maintenance"><div class="insight-state-icon ${enabled?'paused':''}">${enabled?'Ⅱ':'✓'}</div><span class="insight-badge">${enabled?'MAINTENANCE ACTIVE':'STOREFRONT ACTIVE'}</span><h2>${enabled?'Taking a short break.':'Open for business.'}</h2><p>${enabled?'Customers see the maintenance screen. Resume the store when you are ready.':'Customers can browse and place orders. Pause the store to show the maintenance screen.'}</p><button class="insight-primary" id="insight-maintenance">${enabled?'Resume storefront':'Pause for maintenance'}</button><p class="insight-note">Developer and admin access remain available.</p></article>`;
+      }else if(key==='deployment'){
+        const data=await api<Deployment>('deployment',options);
+        const commit=data.commit?escape(data.commit.slice(0,12)):'Unavailable';
+        html=`<div class="insight-kpis">${card('Environment',escape(data.environment),'Current hosting environment')}${card('Commit',commit,'Release identifier')}${card('Branch',escape(data.branch||'Unavailable'),'Source branch')}${card('Deployment ID',escape(data.deploymentId||'Unavailable'),'Hosting deployment')}</div><article class="insight-panel deployment-panel"><div class="insight-panel-title"><div><h2>Deployment details</h2><p>Safe release metadata from the hosting provider.</p></div>${data.deploymentUrl?`<a href="${escape(data.deploymentUrl)}" target="_blank" rel="noopener">Open deployment ↗</a>`:''}</div><dl class="deployment-details"><div><dt>Public URL</dt><dd>${data.deploymentUrl?`<a href="${escape(data.deploymentUrl)}" target="_blank" rel="noopener">${escape(data.deploymentUrl)}</a>`:'Unavailable'}</dd></div><div><dt>Commit SHA</dt><dd class="deployment-mono">${data.commit?escape(data.commit):'Unavailable'}</dd></div><div><dt>Commit message</dt><dd>${escape(data.commitMessage||'Unavailable')}</dd></div></dl><p class="insight-note">Commit and deployment values depend on provider environment variables. Local development may show unavailable metadata.</p></article>`;
       }else if(key==='preview'){
         html='<article class="insight-panel"><div class="insight-panel-title"><div><h2>Live storefront</h2><p>Uses your browser’s customer session. Checkout and other actions are real.</p></div><div class="insight-actions"><button data-preview="mobile">Mobile</button><button data-preview="desktop">Desktop</button><a href="/" target="_blank" rel="noopener">Open ↗</a></div></div><p class="insight-note">When maintenance is active, the preview shows the public maintenance page.</p><div class="insight-preview"><iframe title="Live storefront preview" src="/" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe></div></article>';
       }else if(key==='events'||key==='errors'){
