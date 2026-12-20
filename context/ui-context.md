@@ -12,6 +12,7 @@ Interactive controls are generally sized for comfortable touch use, with 44px mi
 - Admin sections with heading, cards, product editors, order tabs, frozen filter controls, status controls, and tables.
 - Modal invoice card showing customer, phone, address, note when present, line items, total, QR image, thanks message, and download action.
 - Developer insights sidebar, KPI cards, gauges, charts, maintenance controls, preview, and event/error tables.
+- Admin console uses a white-and-lavender shadcn-inspired shell with active section navigation, icon buttons, elevated cards, and responsive mobile menu treatment.
 
 ## Rules for future UI work
 
