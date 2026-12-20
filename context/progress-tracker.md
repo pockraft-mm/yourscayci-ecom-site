@@ -8,6 +8,7 @@
 - Added product preview thumbnails and a responsive two column admin catalog layout.
 - Reorganized admin order filtering into four status tabs, a default today date bar, and a three dot advanced filter menu.
 - Simplified the manual order entry trigger and added the All orders tab.
+- Removed the duplicate plus from the manual order trigger, made All orders span every date, and promoted Add product detail to an always-visible product form card.
 - Removed the separate Telegram OAuth provider flow while preserving Telegram Mini App authentication.
 - Added the admin login “Request reset” link to the developer login route.
 - Refreshed the admin shell with white/lavender navigation and responsive menu styling.
