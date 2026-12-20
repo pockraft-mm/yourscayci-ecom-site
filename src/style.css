@@ -52,6 +52,15 @@
 .manual-order[open] .manual-order-form{max-height:none;border-radius:0 0 20px 20px;box-shadow:none}
 @media(max-width:640px){.manual-order[open]{padding:10px!important}.manual-order[open] summary,.manual-order[open] .manual-order-form{width:calc(100% - 20px)}.manual-order[open] summary{border-radius:16px 16px 0 0}.manual-order[open] .manual-order-form{border-radius:0 0 16px 16px}}
 
+/* One shared modal shell keeps the header, body, and footer aligned. */
+.manual-order[open]{display:grid;place-items:center;padding:24px!important;background:transparent!important;overflow:auto}
+.manual-order[open]::before{position:fixed;z-index:-1;background:rgba(12,10,18,.72)}
+.manual-order[open] summary,.manual-order[open] .manual-order-body{width:min(820px,calc(100vw - 48px));margin:0}
+.manual-order[open] summary{border-radius:20px 20px 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.16)}
+.manual-order[open] .manual-order-body{max-height:calc(100vh - 150px);overflow:auto;border-radius:0 0 20px 20px;background:#fff;box-shadow:0 18px 40px rgba(0,0,0,.2)}
+.manual-order[open] .manual-order-form{width:100%;max-height:none;border-radius:0;padding:0 26px 26px;box-shadow:none}
+@media(max-width:640px){.manual-order[open]{padding:10px!important}.manual-order[open] summary,.manual-order[open] .manual-order-body{width:calc(100vw - 20px)}.manual-order[open] summary{border-radius:16px 16px 0 0}.manual-order[open] .manual-order-body{max-height:calc(100vh - 120px);border-radius:0 0 16px 16px}.manual-order[open] .manual-order-form{padding:0 18px 18px}}
+
 @media(max-width:380px){
   header nav{justify-content:flex-start}.brand small{display:none}.variant-buttons{grid-template-columns:1fr}.page-title h1{font-size:26px}.detail-info h1{font-size:32px}
 }
