@@ -31,6 +31,7 @@ This file records behavior found in the current checkout. It is not a roadmap.
 - `migrations/001_shop.sql` defines products, variants, orders, order items, order requests, admin settings, customer accounts, sessions, and operational log tables.
 - `npm run check` and `npm run build` pass in the current checkout. `npm run verify:mvp` exists but has not been run as part of this documentation task.
 - Admin dark mode now initializes only from the saved appearance preference, and order rows have no hover styling in either theme.
+- The admin sign-in view uses a full-viewport, theme-aware layout without the previous split background.
 
 ## Mock, approximate, or incomplete behavior
 
