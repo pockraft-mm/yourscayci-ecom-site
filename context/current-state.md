@@ -30,6 +30,7 @@ This file records behavior found in the current checkout. It is not a roadmap.
 - Telegram Mini App authentication remains available for users opening the storefront from Telegram; separate Telegram OAuth provider sign-in is not implemented.
 - `migrations/001_shop.sql` defines products, variants, orders, order items, order requests, admin settings, customer accounts, sessions, and operational log tables.
 - `npm run check` and `npm run build` pass in the current checkout. `npm run verify:mvp` exists but has not been run as part of this documentation task.
+- Admin dark mode now initializes only from the saved appearance preference, and order rows have no hover styling in either theme.
 
 ## Mock, approximate, or incomplete behavior
 
