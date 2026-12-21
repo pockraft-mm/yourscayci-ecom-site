@@ -18,6 +18,7 @@
 - Made product catalog cards clickable modal editors with a dimmed backdrop and responsive close behavior.
 - Removed order-row hover styling in light and dark themes and stabilized persisted admin dark-mode initialization.
 - Refined the admin sign-in screen so its layout and controls follow the selected theme across the full viewport.
+- Corrected product modal header contrast, close-button positioning, and product form column layout in dark mode.
 
 - Customer storefront, catalog, product detail, cart, checkout, accounts, profiles, and My Orders.
 - Admin authentication, product CRUD, variant editing, image management, order status actions, cancellation/rejection reasons, date/city/product filtering, and order invoice card.

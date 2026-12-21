@@ -32,6 +32,7 @@ This file records behavior found in the current checkout. It is not a roadmap.
 - `npm run check` and `npm run build` pass in the current checkout. `npm run verify:mvp` exists but has not been run as part of this documentation task.
 - Admin dark mode now initializes only from the saved appearance preference, and order rows have no hover styling in either theme.
 - The admin sign-in view uses a full-viewport, theme-aware layout without the previous split background.
+- Product create and edit modals now keep their headers visible in dark mode, use top-right close controls, and use a two-column create form layout.
 
 ## Mock, approximate, or incomplete behavior
 
