@@ -93,7 +93,7 @@ export async function mountInsights(){
       root.querySelector('#insight-maintenance')?.addEventListener('click',async event=>{
         if(!confirm(enabled?'Resume the storefront for all customers?':'Pause browsing and ordering for all customers?'))return;
         const button=event.currentTarget as HTMLButtonElement;button.disabled=true;
-        const reason=(root.querySelector<HTMLInputElement>('#maintenance-reason')?.value||'').trim();if(!reason){status('Add a reason before changing maintenance mode.');return;}try{await api('maintenance',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:!enabled,reason})});await load();}catch(error){status((error as Error).message);button.disabled=false;}
+        const reason=(root.querySelector<HTMLInputElement>('#maintenance-reason')?.value||'').trim();if(enabled===false&&!reason){status('Add a reason before pausing the storefront.');return;}try{await api('maintenance',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:!enabled,reason})});await load();}catch(error){status((error as Error).message);button.disabled=false;}
       });
       root.querySelectorAll<HTMLButtonElement>('[data-maintenance-rollback]').forEach(button=>button.onclick=async()=>{if(!confirm('Rollback to this maintenance state?'))return;await api('maintenance/rollback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:button.dataset.maintenanceRollback})});await load();});
       root.querySelectorAll<HTMLButtonElement>('[data-preview]').forEach(button=>button.onclick=()=>root.querySelector('.insight-preview')?.classList.toggle('mobile',button.dataset.preview==='mobile'));
