@@ -7,7 +7,8 @@ type Health = {environment:string;generatedAt:string;database:{ok:boolean;latenc
 type Deployment = {environment:string;deploymentUrl:string;deploymentId:string;commit:string;branch:string;commitMessage:string};
 type EventRow = {id:number;eventType:string;method:string|null;path:string|null;status:number|null;message:string|null;createdAt:string};
 type Events = {events:EventRow[];total:number;page:number;pageSize:number;truncated:boolean};
-const screens = [['overview','Overview','◫'],['capacity','Capacity','◉'],['usage','Monthly usage','▥'],['deployment','Deployment','⌘'],['maintenance','Maintenance','⏻'],['preview','Storefront preview','▣'],['events','Event logs','≡'],['errors','Error logs','!']] as const;
+type AdminReset = {requested:boolean;requestedAt:string|null};
+const screens = [['overview','Overview','◫'],['capacity','Capacity','◉'],['usage','Monthly usage','▥'],['deployment','Deployment','⌘'],['maintenance','Maintenance','⏻'],['admin-reset','Admin password','↻'],['preview','Storefront preview','▣'],['events','Event logs','≡'],['errors','Error logs','!']] as const;
 const escape = (value:unknown) => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const number = (value:number) => value.toLocaleString();
 const screen = () => location.pathname.split('/')[2] || 'overview';
@@ -72,6 +73,9 @@ export async function mountInsights(){
       }else if(key==='maintenance'){
         const data=await api<{enabled:boolean}>('maintenance',options);enabled=data.enabled;
         html=`<article class="insight-panel insight-maintenance"><div class="insight-state-icon ${enabled?'paused':''}">${enabled?'Ⅱ':'✓'}</div><span class="insight-badge">${enabled?'MAINTENANCE ACTIVE':'STOREFRONT ACTIVE'}</span><h2>${enabled?'Taking a short break.':'Open for business.'}</h2><p>${enabled?'Customers see the maintenance screen. Resume the store when you are ready.':'Customers can browse and place orders. Pause the store to show the maintenance screen.'}</p><button class="insight-primary" id="insight-maintenance">${enabled?'Resume storefront':'Pause for maintenance'}</button><p class="insight-note">Developer and admin access remain available.</p></article>`;
+      }else if(key==='admin-reset'){
+        const data=await api<AdminReset>('admin-password-reset',options);
+        html=`<article class="insight-panel"><h2>Admin password</h2><p>${data.requested?`Reset requested ${date(data.requestedAt!)}.`:'No pending reset request.'} Set a new passcode for the admin console.</p><form id="admin-password-reset-form" class="insight-form"><label>New passcode<input name="next" type="password" minlength="12" maxlength="128" required></label><label>Confirm passcode<input name="confirm" type="password" minlength="12" maxlength="128" required></label><button class="insight-primary">Reset admin password</button><p role="alert"></p></form></article>`;
       }else if(key==='deployment'){
         const data=await api<Deployment>('deployment',options);
         const commit=data.commit?escape(data.commit.slice(0,12)):'Unavailable';
@@ -84,6 +88,7 @@ export async function mountInsights(){
       }else html='<article class="insight-panel"><h2>Screen not found</h2><a href="/developer/overview">Return to overview</a></article>';
       if(id!==revision)return;
       target.innerHTML=html;status(`Updated ${new Date().toLocaleTimeString()}${polling?' · Live refresh every 30 seconds':''}`);
+      root.querySelector<HTMLFormElement>('#admin-password-reset-form')?.addEventListener('submit',async event=>{event.preventDefault();const form=event.currentTarget as HTMLFormElement,button=form.querySelector('button')!,alert=form.querySelector('[role=alert]')!,data=new FormData(form);button.setAttribute('disabled','true');try{await api('admin-password-reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({next:data.get('next'),confirm:data.get('confirm')})});alert.textContent='Admin password reset successfully.';await load();}catch(error){alert.textContent=(error as Error).message;button.removeAttribute('disabled');}});
       root.querySelector('#insight-maintenance')?.addEventListener('click',async event=>{
         if(!confirm(enabled?'Resume the storefront for all customers?':'Pause browsing and ordering for all customers?'))return;
         const button=event.currentTarget as HTMLButtonElement;button.disabled=true;

@@ -25,6 +25,8 @@ This file records behavior found in the current checkout. It is not a roadmap.
 - Developer insights provide overview, capacity, monthly usage, maintenance, storefront preview, event logs, and error logs using application data and configured plan constants.
 - Developer Insights Overview now reads a protected health endpoint with database latency and availability, maintenance state, request volume, recorded error rate, active customers, orders today, database storage, connection usage, logging mode, environment, and a 12-month request/error chart.
 - Developer Insights includes a Deployment screen showing safe hosting metadata such as environment, deployment URL and ID, branch, and commit SHA when provider variables are available.
+- Admin password recovery now records a reset request without exposing the admin session, and Developer Insights includes an Admin password screen for setting a new 12–128 character passcode and revoking existing admin sessions.
+- Products support an archived availability state. Archived products remain visible to operators with an availability control and badge, but are hidden from the customer catalog and product detail route.
 - Telegram Mini App authentication remains available for users opening the storefront from Telegram; separate Telegram OAuth provider sign-in is not implemented.
 - `migrations/001_shop.sql` defines products, variants, orders, order items, order requests, admin settings, customer accounts, sessions, and operational log tables.
 - `npm run check` and `npm run build` pass in the current checkout. `npm run verify:mvp` exists but has not been run as part of this documentation task.

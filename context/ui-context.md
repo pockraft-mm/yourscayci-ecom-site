@@ -26,6 +26,8 @@ Interactive controls are generally sized for comfortable touch use, with 44px mi
 - The overlay shell stacks its header and body vertically so no backdrop gap appears between card sections.
 - The open manual order header uses a compact close icon, and the product catalog uses two column preview cards on desktop with a single column fallback on small screens.
 - Product catalog cards open as centered 75%-viewport editor modals over a transparent black backdrop. Backdrop click and Escape close the modal.
+- Product editor modals use a real working close button, reduced corner radius, a bottom red Delete action with existing double confirmation, and an Availability control for Active or Archived products.
+- Developer navigation includes an Admin password screen showing pending reset requests and a confirmation form for replacing the admin passcode.
 
 ## Rules for future UI work
 

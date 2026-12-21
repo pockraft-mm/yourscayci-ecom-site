@@ -8,6 +8,7 @@ export type Product = {
   coverPosition?: 'top' | 'center' | 'bottom';
   coverZoom?: number;
   priceNote?: string;
+  archived?: boolean;
   prices: { group: 'Free Size' | 'Plus Size'; label: string; fit: string; price: string }[];
 };
 

@@ -30,6 +30,8 @@
 - Direct Google Sheets sync is not implemented; export is CSV only.
 - Payment, inventory reservation, delivery workflow, notifications, and automated backups are incomplete.
 - Durable object storage/CDN media lifecycle is not fully verified.
+- Admin forgot-password request and developer-controlled admin passcode reset are implemented.
+- Product archiving is implemented end to end; archived items are hidden from customer browsing.
 - Automated test suite is not present in the current checkout.
 
 ## Blockers and risks
