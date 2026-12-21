@@ -20,6 +20,7 @@
 - Refined the admin sign-in screen so its layout and controls follow the selected theme across the full viewport.
 - Trimmed the admin forgot-password action to the sign-in form width.
 - Corrected product modal header contrast, close-button positioning, and product form column layout in dark mode.
+- Updated the PRD title and navigation to present the complete Yours CayCi platform for all user roles.
 
 - Customer storefront, catalog, product detail, cart, checkout, accounts, profiles, and My Orders.
 - Admin authentication, product CRUD, variant editing, image management, order status actions, cancellation/rejection reasons, date/city/product filtering, and order invoice card.

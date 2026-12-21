@@ -34,6 +34,7 @@ This file records behavior found in the current checkout. It is not a roadmap.
 - The admin sign-in view uses a full-viewport, theme-aware layout without the previous split background.
 - The admin password-reset action matches the centered sign-in column width.
 - Product create and edit modals now keep their headers visible in dark mode, use top-right close controls, and use a two-column create form layout.
+- `docs/PRD.html` is an all-user product requirements document covering customer, admin operator, developer, and system workflows.
 
 ## Mock, approximate, or incomplete behavior
 
