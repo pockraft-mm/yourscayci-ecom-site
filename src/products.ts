@@ -9,6 +9,7 @@ export type Product = {
   coverZoom?: number;
   priceNote?: string;
   archived?: boolean;
+  outOfStock?: boolean;
   prices: { group: 'Free Size' | 'Plus Size'; label: string; fit: string; price: string }[];
 };
 
