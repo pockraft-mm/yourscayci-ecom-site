@@ -2,15 +2,15 @@
 
 ## Problem
 
-Yours CayCi production signals are spread across separate Developer Insights screens. Operators need a fast way to determine whether the storefront is operational and where to investigate.
+Customers, admin operators, and developers need connected workflows across shopping, order handling, and operations. A product change or operational problem can affect the customer order journey.
 
 ## Proposed solution
 
-Provide a protected production dashboard with application health, traffic, error, database, maintenance, and deployment signals. The dashboard should explain unavailable or incomplete measurements.
+Provide a reliable commerce workflow for customers, protected operations for admins, and production diagnosis for developers. The system should explain validation errors, unavailable data, and operational exceptions.
 
 ## First-release boundary
 
-The first release covers application-level health and diagnosis. External uptime checks, provider billing, alerts, rollback controls, and distributed tracing remain future work.
+The first release covers catalog browsing, customer accounts, checkout, order tracking, admin catalog and order management, customer records, storefront preview, and developer Insights. Payments, delivery automation, inventory reservation, notifications, and external monitoring remain future work.
 
 ## Success
 

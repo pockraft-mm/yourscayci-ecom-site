@@ -14,7 +14,7 @@
 - Refreshed the admin shell with white/lavender navigation and responsive menu styling.
 - Added the developer Deployment screen and protected deployment metadata endpoint.
 - Added a production-oriented Insights Overview with protected health checks, live operating signals, request/error trends, and an operational status panel.
-- Created the editable MVP PRD for the production Developer Insights dashboard in `docs/PRD.html` with supporting planning Markdown.
+- Created the editable whole-product MVP PRD in `docs/PRD.html` with customer, admin, developer, and system workflows plus supporting planning Markdown.
 - Made product catalog cards clickable modal editors with a dimmed backdrop and responsive close behavior.
 
 - Customer storefront, catalog, product detail, cart, checkout, accounts, profiles, and My Orders.
