@@ -4,6 +4,8 @@
 
 The current interface uses a white, restrained Apple Human Interface-inspired style. Layouts use safe-area variables, rounded controls, light borders, clear grouping, and minimal helper text. The code uses spacing values around 4, 8, 12, 16, 20, and 32 pixels; this is a code convention, not a formal design-token package.
 
+The customer storefront uses a light frosted gradient canvas, a translucent blurred header, softly translucent product cards, and a slow ambient background glow. The glow is disabled when reduced motion is requested. Admin dark mode remains scoped to admin screens.
+
 Interactive controls are generally sized for comfortable touch use, with 44px minimum sizing applied in the HIG stylesheet where required. Responsive rules adapt the storefront and admin layout; the order table has an isolated scroll region while the order tabs and filter bar remain visible.
 
 ## Implemented patterns
