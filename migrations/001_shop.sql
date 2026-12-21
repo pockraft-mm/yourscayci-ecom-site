@@ -74,4 +74,5 @@ CREATE TABLE IF NOT EXISTS customer_accounts (
 ALTER TABLE customer_accounts ALTER COLUMN email DROP NOT NULL;
 ALTER TABLE customer_accounts ADD COLUMN IF NOT EXISTS phone_key text UNIQUE;
 ALTER TABLE customer_accounts ADD COLUMN IF NOT EXISTS telegram_id text UNIQUE;
+ALTER TABLE customer_accounts ADD COLUMN IF NOT EXISTS telegram_username text;
 ALTER TABLE customer_accounts ADD COLUMN IF NOT EXISTS tiktok_id text UNIQUE;
